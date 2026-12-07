@@ -25,8 +25,9 @@ systemd-init:
         # The lease SSH port is the base image's own contract. An OCI base does not
         # carry its candy chain's ports across the boundary, so the published number
         # is restated here (one number, taken from the base image's label).
-        port:
-            - 2222
+        provide:
+            endpoint:
+                port-2222: {port: 2222}
         distro:
             arch:
                 package:
@@ -85,51 +86,46 @@ systemd-init:
               id: systemd-init-binary
               exit_status: 0
               command: >-
-                  test "$(readlink -f /sbin/init)" = /usr/lib/systemd/systemd
+                test "$(readlink -f /sbin/init)" = /usr/lib/systemd/systemd
             - check: sshd.service and crabbox-bootstrap.service are enabled at boot
               id: systemd-init-units-enabled
               exit_status: 0
               command: >-
-                  test -L /etc/systemd/system/multi-user.target.wants/sshd.service &&
-                  test -L /etc/systemd/system/multi-user.target.wants/crabbox-bootstrap.service
+                test -L /etc/systemd/system/multi-user.target.wants/sshd.service && test -L /etc/systemd/system/multi-user.target.wants/crabbox-bootstrap.service
             - check: serial-getty@hvc0 is masked to /dev/null
               id: systemd-init-hvc0-masked
               exit_status: 0
               command: >-
-                  test "$(readlink /etc/systemd/system/serial-getty@hvc0.service)" = /dev/null
+                test "$(readlink /etc/systemd/system/serial-getty@hvc0.service)" = /dev/null
             - check: the krun poweroff hook is executable and forces the stop
               id: systemd-init-krun-poweroff
               exit_status: 0
               command: >-
-                  test -x /usr/lib/systemd/system-shutdown/krun-poweroff &&
-                  grep -q 'systemctl reboot -ff' /usr/lib/systemd/system-shutdown/krun-poweroff
+                test -x /usr/lib/systemd/system-shutdown/krun-poweroff && grep -q 'systemctl reboot -ff' /usr/lib/systemd/system-shutdown/krun-poweroff
             - check: the pid_max drop-in is installed
               id: systemd-init-pid-max
               exit_status: 0
               command: >-
-                  grep -qx 'kernel.pid_max=32768' /etc/sysctl.d/50-pid-max.conf
+                grep -qx 'kernel.pid_max=32768' /etc/sysctl.d/50-pid-max.conf
             - check: the GitHub Actions runner's .NET runtime dependencies are installed
               id: systemd-init-runner-deps
               exit_status: 0
               command: >-
-                  pacman -Q icu krb5 libunwind lttng-ust
+                pacman -Q icu krb5 libunwind lttng-ust
             # The base is a published OCI artifact, so its contract is probed here at
             # THIS image's boundary — not re-implemented, and not assumed from the tag.
             - check: the inherited lease SSH contract is present (sshd, bootstrap, readiness hook)
               id: systemd-init-lease-binaries
               exit_status: 0
               command: >-
-                  test -x /usr/sbin/sshd &&
-                  test -x /usr/local/libexec/crabbox/bootstrap.sh &&
-                  test -x /usr/local/libexec/crabbox/ready
+                test -x /usr/sbin/sshd && test -x /usr/local/libexec/crabbox/bootstrap.sh && test -x /usr/local/libexec/crabbox/ready
             - check: the inherited lease login user is crabbox at uid 1000
               id: systemd-init-lease-user
               exit_status: 0
               command: >-
-                  test "$(getent passwd 1000 | cut -d: -f1)" = crabbox
+                test "$(getent passwd 1000 | cut -d: -f1)" = crabbox
             - check: the inherited SSH drop-in names port 2222 and sshd parses it
               id: systemd-init-lease-sshd
               exit_status: 0
               command: >-
-                  grep -qx 'Port 2222' /etc/ssh/sshd_config.d/99-crabbox.conf &&
-                  /usr/sbin/sshd -t
+                grep -qx 'Port 2222' /etc/ssh/sshd_config.d/99-crabbox.conf && /usr/sbin/sshd -t
