@@ -99,9 +99,6 @@ check-pod-crabbox-systemd-init:
         lifecycle: test
         description: >-
             R10 witness for the pod-crabbox-systemd lease image: a disposable container built from the image boots systemd as PID 1, and the bed drives the whole `/crabbox` contract in three steps — ABSENCE (systemd is PID 1, no authorized_keys, the key is refused), PERFORM (the image's own `crabbox-bootstrap.service` consumes authorized_keys, lease.env and bootstrap.sh), and PRESENCE (systemd is PID 1, `sshd.service` and `crabbox-bootstrap.service` are enabled and active, public-key SSH as `crabbox` on 2222, passwordless sudo, and `/usr/local/libexec/crabbox/ready` exiting 0). A missing entrypoint, unit, unit enablement, listener, login user, sudo grant, bootstrap or readiness hook fails the bed; a venue that is not answering fails the absence step instead of reading as "nothing applied yet". The containerd lease leg remains plugin-crabbox's `check-crabbox-containerd-e2e` bed.
-        volume:
-            - name: lease-inputs
-              type: volume
         plan:
             - check: absence — systemd is PID 1 and no authorized_keys are applied; the freshly generated key is refused
               id: systemd-lease-absent-before-bootstrap
@@ -121,9 +118,8 @@ check-pod-crabbox-systemd-init:
                     systemctl start sshd.service
                     systemctl is-active --quiet sshd.service
                     # Reset whatever an earlier pass left behind: the plan runs at
-                    # every check-live pass, and after `charly update` the container
-                    # is rebuilt while the named input volume survives. The bed must
-                    # measure its OWN perform, never a leftover one.
+                    # every check-live pass, and the inputs live in the container, so
+                    # the bed must measure its OWN perform, never a leftover one.
                     rm -f /crabbox/authorized_keys /crabbox/lease.env /crabbox/bootstrap.sh
                     # The contract user's home is the passwd entry's field, never a
                     # hardcoded /home/crabbox: this base adopts uid 1000 from the
