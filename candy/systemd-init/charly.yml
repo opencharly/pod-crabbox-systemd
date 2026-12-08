@@ -22,9 +22,9 @@ systemd-init:
             branch. `openssl` is already in the base candy, and `zlib` is
             deliberately absent because CachyOS ships `zlib-ng-compat`, which
             provides libz — naming `zlib` would be an unresolvable conflict.
-        # The lease SSH port is the base image's own contract. An OCI base does not
-        # carry its candy chain's ports across the boundary, so the published number
-        # is restated here (one number, taken from the base image's label).
+        # The lease SSH port is the base image's own contract. The base's candy chain
+        # does not cross the build boundary into this image, so the published number
+        # is restated here, as pod-crabbox-desktop's candy restates it.
         provide:
             endpoint:
                 port-2222: {port: 2222}
@@ -112,8 +112,8 @@ systemd-init:
               exit_status: 0
               command: >-
                 pacman -Q icu krb5 libunwind lttng-ust
-            # The base is a published OCI artifact, so its contract is probed here at
-            # THIS image's boundary — not re-implemented, and not assumed from the tag.
+            # The base is built as its own image, so its contract is probed here at
+            # THIS image's boundary — not re-implemented, and not assumed from the pin.
             - check: the inherited lease SSH contract is present (sshd, bootstrap, readiness hook)
               id: systemd-init-lease-binaries
               exit_status: 0

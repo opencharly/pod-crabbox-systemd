@@ -10,7 +10,7 @@ Every lease contract property of the base image is inherited unchanged:
 
 | Property | Value |
 |---|---|
-| Base | CachyOS (`cachyos.cachyos`) via `pod-crabbox:v2026.307.1828` |
+| Base | CachyOS (`cachyos.cachyos`) via an imported `pod-crabbox` at a pinned tag |
 | SSH | `sshd` on **2222**, public-key only, user `crabbox` |
 | Sudo | `crabbox` has passwordless sudo |
 | Inputs | read-only `/crabbox`: `authorized_keys`, `lease.env`, `bootstrap.sh` |

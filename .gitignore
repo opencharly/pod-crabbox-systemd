@@ -4,3 +4,6 @@
 # opencharly/plugin-build#39 — a build writes them into the SOURCE checkout.
 .containerignore
 .dockerignore
+# `charly check run` writes its run evidence under .check/<bed>/<calver>/ — generated,
+# never committed (the sibling plugin repos carry the same entry).
+.check/
