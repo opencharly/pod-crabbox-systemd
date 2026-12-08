@@ -46,12 +46,10 @@ Canonical files:
   `import: - crabbox: '@github.com/opencharly/pod-crabbox:<tag>'` with
   `base: crabbox.pod-crabbox` compiles the base's recipe in this repo's own build
   chain, so a clean host pulls no opencharly image. It is the form
-  `pod-crabbox-desktop` and `pod-crabbox-tailscale` use, and a variant still
-  publishes only its own package: `--push` targets the requested box
-  (`opencharly/.github#279`, fixed 2026-11-04; `pod-crabbox-systemd:2026.308.1917`
-  is the measured witness). Advancing that pin is the only way a base-contract fix
-  reaches this image; a base fix lands in `opencharly/pod-crabbox` first
-  (producer-first).
+  `pod-crabbox-desktop` and `pod-crabbox-tailscale` use. The publish path pushes
+  only the requested box, so a variant repo publishes its own package and never a
+  base package. Advancing that pin is the only way a base-contract fix reaches
+  this image; a base fix lands in `opencharly/pod-crabbox` first (producer-first).
 - **systemd is PID 1 through the OCI entrypoint, not `init:`.** The
   `systemd-container` init lands separately (`opencharly/charly#1030`); until it
   is in the engine pin this image expresses the same thing with
