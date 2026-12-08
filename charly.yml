@@ -7,7 +7,12 @@
 repo: github.com/opencharly/pod-crabbox-systemd
 default:
     image_registry: ghcr.io/opencharly
-import: []
+import:
+    # The lease base image, imported at a pinned tag so the build compiles its
+    # recipe in the same chain instead of pulling the published image — the form
+    # pod-crabbox-desktop and pod-crabbox-tailscale use. Advancing that pin is the
+    # only way a base-contract fix reaches this image.
+    - crabbox: '@github.com/opencharly/pod-crabbox:v2026.341.0607'
 discover:
     - path: candy
       recursive: true
@@ -31,12 +36,12 @@ pod-crabbox-systemd:
             `system-shutdown` hook that makes a poweroff/halt stop a krun guest
             cleanly, and declares the GitHub Actions runner's .NET runtime
             dependencies so a systemd lease can host a runner.
-        base: ghcr.io/opencharly/pod-crabbox:2026.307.1828
+        base: crabbox.pod-crabbox
         platform:
             - linux/amd64
         build:
             - pac
-        # An OCI base does not inherit the parent's distro/build values, so the
+        # An imported base does not inherit the parent's distro/build values, so the
         # CachyOS chain is declared here; the base image is itself CachyOS.
         distro:
             - cachyos

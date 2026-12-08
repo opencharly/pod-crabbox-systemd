@@ -37,16 +37,21 @@ Canonical files:
   `.github/workflows/image.yml` passes the newest `v*` tag (minus its `v`) to
   `charly box build --tag`, which uses a supplied tag verbatim — measured:
   `charly box generate pod-crabbox-systemd --tag ci-test123` emits
-  `ARG BASE_IMAGE=ghcr.io/opencharly/pod-crabbox:ci-test123`. `defaults.tag: auto`
+  `ARG BASE_IMAGE=ghcr.io/opencharly/pod-crabbox:ci-test123`, naming the base
+  BUILT in the same chain (the upstream cachyos base keeps its pinned digest).
+  `defaults.tag: auto`
   is only the LOCAL-build fallback (a clock CalVer); it never names a release,
   because the CI caller always supplies the tag. Do not rely on the clock value.
-- **The base is a pinned OCI artifact, never copied.** `base:
-  ghcr.io/opencharly/pod-crabbox:<tag>` pulls the published base image. It is NOT an
-  `import:`/`base: ns.box` pair: `charly box build --push` pushes every image in the
-  resolved chain, and a repo-scoped `GITHUB_TOKEN` cannot write the base packages
-  (`permission_denied: write_package`, measured on this repo's first publish,
-  `opencharly/.github#279`). The external form pushes only this repo's package.
-  Advancing the base is a one-line tag bump, produced first by the base repo.
+- **The base is imported at a pinned tag, never an external OCI pull.**
+  `import: - crabbox: '@github.com/opencharly/pod-crabbox:<tag>'` with
+  `base: crabbox.pod-crabbox` compiles the base's recipe in this repo's own build
+  chain, so a clean host pulls no opencharly image. It is the form
+  `pod-crabbox-desktop` and `pod-crabbox-tailscale` use, and a variant still
+  publishes only its own package: `--push` targets the requested box
+  (`opencharly/.github#279`, fixed 2026-11-04; `pod-crabbox-systemd:2026.308.1917`
+  is the measured witness). Advancing that pin is the only way a base-contract fix
+  reaches this image; a base fix lands in `opencharly/pod-crabbox` first
+  (producer-first).
 - **systemd is PID 1 through the OCI entrypoint, not `init:`.** The
   `systemd-container` init lands separately (`opencharly/charly#1030`); until it
   is in the engine pin this image expresses the same thing with
@@ -72,9 +77,9 @@ Canonical files:
 
 ## Modify this repo
 
-- Keep the base tag in step: a base-contract fix lands in `opencharly/pod-crabbox` first,
-  then this repo's `base:` tag advances (producer-first). `charly box reconcile` does not
-  apply to an external OCI ref; the tag bump is explicit.
+- Keep the base pin in step: a base-contract fix lands in `opencharly/pod-crabbox` first,
+  then this repo's import pin advances (producer-first). `charly box reconcile` aligns
+  the `@github` pins.
 - A package may be added only from a named source (the base candy, an existing
   `layer-*`/`pod-*` repo's Arch section, or the provider's docs). Record the
   source in a comment, as `icu`/`krb5`/`libunwind`/`lttng-ust` do.
